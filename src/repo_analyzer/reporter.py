@@ -15,19 +15,37 @@ def print_terminal_report(report : RepoReport, top_n : int = 5) -> None:
     lang_table.add_column("Comments", justify = "right", style ="yellow", footer = f"{report.total_comment_lines:}")
     lang_table.add_column("Blanks", justify = "right", style = "dim", footer = f"{report.total_blank_lines:}")
     lang_table.add_column("Total", justify = "right", style = "bold", footer = f"{report.total_lines:}")
-
-    summary : LanguageSummary
+    
     for summary in report.by_language:
         lang_table.add_row(
             summary.language,
             str(summary.file_count),
-            f"{summary.code_lines}:",
-            f"{summary.comment_lines}:",
-            f"{summary.blank_lines}:",
-            f"{summary.total_lines}:"
+            f"{summary.code_lines:,}",
+            f"{summary.comment_lines:,}",
+            f"{summary.blank_lines:,}:",
+            f"{summary.total_lines:,}:"
         )
 
     console.print(lang_table)
+
+    if top_n > 0 and report.files:
+        console.print()
+        files_table = Table(title=f"Top {min(top_n, report.total_files)} Largest Files")
+        files_table.add_column("File", style="cyan")
+        files_table.add_column("Language")
+        files_table.add_column("Code", justify="right", style="green")
+        files_table.add_column("Total", justify="right", style="bold")
+
+        for f in report.largest_files(limit=top_n):
+            rel_path = f.path.relative_to(report.root_path)
+            files_table.add_row(
+                str(rel_path),
+                f.language,
+                f"{f.code_lines:,}",
+                f"{f.total_lines:,}",
+            )
+
+        console.print(files_table)
 
 def format_json_report(report: RepoReport, top_n: int = 5) -> str:
     payload = {
@@ -57,7 +75,7 @@ def format_json_report(report: RepoReport, top_n: int = 5) -> str:
                 "code_lines": f.code_lines,
                 "total_lines": f.total_lines,
             }
-            for f in report.largest_files(limit=top_n)
+            for f in report.largest_files(limit = top_n)
         ],
     }
-    return json.dumps(payload, indent=2)
+    return json.dumps(payload, indent = 2)
