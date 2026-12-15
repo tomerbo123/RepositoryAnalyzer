@@ -36,20 +36,20 @@ class HealthIssue:
 
 @dataclass
 class RepoReport:
-    __root_path: Path
-    __files: list[FileMetrics]
+    root_path: Path
+    files: list[FileMetrics]
 
     @property
     def total_files(self) -> int:
-        return len(self.__files)
+        return len(self.files)
 
     @property
     def total_lines(self) -> int:
-        return sum(f.total_lines for f in self.__files)
+        return sum(f.total_lines for f in self.files)
 
     @property
     def total_code_lines(self) -> int:
-        return sum(f.code_lines for f in self.__files)
+        return sum(f.code_lines for f in self.files)
 
     @property
     def language_breakdown(self) -> dict[str, dict[str, int]]:
