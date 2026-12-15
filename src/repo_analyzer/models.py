@@ -26,6 +26,13 @@ class FileMetrics:
     classes: int = 0
     max_complexity: int = 0
 
+@dataclass(frozen = True)
+class LanguageSummary:
+    language : str
+    file_count : int
+    code_lines: int
+    comment_lines: int
+    blank_lines: int
 
 @dataclass
 class HealthIssue:
@@ -48,16 +55,41 @@ class RepoReport:
         return sum(f.total_lines for f in self.files)
 
     @property
+    def total_comment_lines(self) -> int:
+        return sum(f.comment_lines for f in self.files)
+
+    @property
     def total_code_lines(self) -> int:
         return sum(f.code_lines for f in self.files)
 
     @property
-    def language_breakdown(self) -> dict[str, dict[str, int]]:
-        pass
+    def total_blank_lines(self) -> int:
+        return sum(f.blank_lines for f in self.files)
 
     @property
-    def largest_files(self) -> list[FileMetrics]:
-        pass
+    def by_language(self) -> list[LanguageSummary]:
+        buckets : dict[str, list[FileMetrics]]
+        for f in self.files:
+            buckets.setdefault(f.language, []).append(f)
+
+        summaries = []
+        for lang, group in buckets.items():
+            summaries.append(
+                LanguageSummary(
+                    language = lang,
+                    file_count = len(group),
+                    code_lines = sum(f.code_lines for f in group),
+                    comment_lines = sum(f.comment_lines for f in group),
+                    blank_lines = sum(f.blank_lines for f in group)
+                )
+            )
+        return sorted(summaries, key = lambda s: s.code_lines, reverse = True)
+
+    @property
+    def largest_files(self, limit : int = 5) -> list[FileMetrics]:
+        if limit <= 0:
+            return []
+        return sorted(self.files, key = lambda s: s.total_lines, reverse = True)[:5]
 
     @property
     def health_issues(self) -> list[HealthIssue]:
