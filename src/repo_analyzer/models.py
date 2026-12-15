@@ -88,16 +88,13 @@ class RepoReport:
             )
         return sorted(summaries, key = lambda s: s.code_lines, reverse = True)
 
-    @property
     def largest_files(self, limit : int = 5) -> list[FileMetrics]:
         if limit <= 0:
             return []
-        return sorted(self.files, key = lambda s: s.total_lines, reverse = True)[:5]
+        return sorted(self.files, key = lambda s: s.total_lines, reverse = True)[:limit]
 
-    @property
     def health_issues(self) -> list[HealthIssue]:
         pass
 
-    @property
     def git_summary(self) -> dict[str, object]:
         pass
