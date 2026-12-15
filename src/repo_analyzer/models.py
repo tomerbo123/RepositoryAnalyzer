@@ -19,6 +19,7 @@ class FileMetrics:
             if getattr(self, field) < 0:
                 raise ValueError(f"{field} must be defined")
 
+    @property
     def total_lines(self) -> int:
         return self.code_lines + self.comment_lines + self.blank_lines
 
@@ -69,7 +70,7 @@ class RepoReport:
 
     @property
     def by_language(self) -> list[LanguageSummary]:
-        buckets : dict[str, list[FileMetrics]]
+        buckets : dict[str, list[FileMetrics]] = {}
         for f in self.files:
             buckets.setdefault(f.language, []).append(f)
 
