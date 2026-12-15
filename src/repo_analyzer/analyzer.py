@@ -79,5 +79,5 @@ def analyze_file(path: Path) -> FileMetrics:
 
 def analyze_repository(root : Path) -> RepoReport:
     resolved = root.resolve()
-    metrics = [analyze_file(path) for path in scan_rep(resolved)]
-    return RepoReport(root_path = root, files = metrics)
+    metrics = tuple(analyze_file(path) for path in scan_rep(resolved))
+    return RepoReport(root_path = resolved, files = metrics)
