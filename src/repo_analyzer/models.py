@@ -33,6 +33,7 @@ class LanguageSummary:
     code_lines: int
     comment_lines: int
     blank_lines: int
+    total_lines : int
 
 @dataclass
 class HealthIssue:
@@ -80,7 +81,8 @@ class RepoReport:
                     file_count = len(group),
                     code_lines = sum(f.code_lines for f in group),
                     comment_lines = sum(f.comment_lines for f in group),
-                    blank_lines = sum(f.blank_lines for f in group)
+                    blank_lines = sum(f.blank_lines for f in group),
+                    total_lines = sum(f.total_lines for f in group)
                 )
             )
         return sorted(summaries, key = lambda s: s.code_lines, reverse = True)
